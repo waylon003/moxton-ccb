@@ -2,8 +2,10 @@
 
 > 默认入口已改为 Codex 桌面主会话，先读 [当前轮次](../04-projects/CURRENT-ROUND.md) 和 [工作流](../03-guides/codex-desktop-workflow.md)。任务文件是正式状态源，旧 TASK-LOCKS 不再推进任务。历史 completed 只代表归档记录，不等于本次重新验收；原业务四项处于 migration_hold，先核实代码。
 
-**更新时间**: 2026-11-05
-**活跃任务**: 4 个（原业务4项 migration_hold）
+**更新时间**: 2026-12-04
+**活跃任务**: 4 个（原业务4项 migration_hold；客服重构第一阶段已本地交付）
+
+2026-12-04 Git交付：三业务仓库已提交并推送，云效HTTPS认证已恢复；任务完成数量保持不变。准确提交与后续入口见[提交交付记录](../docs/reports/2026-12-04-git-delivery.md)。代码验收完成与远端推送分开记录。
 
 ## 项目映射
 
@@ -17,11 +19,11 @@
 
 | 角色 | backlog | active | completed | 总计 |
 |------|---------|--------|-----------|------|
-| SHOP-FE | 0 | 1 | 21 | 22 |
-| ADMIN-FE | 0 | 2 | 31 | 33 |
-| BACKEND | 0 | 1 | 37 | 38 |
+| SHOP-FE | 0 | 1 | 37 | 38 |
+| ADMIN-FE | 0 | 2 | 37 | 39 |
+| BACKEND | 0 | 1 | 42 | 43 |
 | CCB | 0 | 0 | 1 | 1 |
-| **TOTAL** | **0** | **4** | **90** | **94** |
+| **TOTAL** | **0** | **4** | **117** | **121** |
 
 ## 目录结构
 
@@ -66,9 +68,87 @@
 
 七项助手相关任务已完成本地集成。最新浮动卡片25/25 E2E及独立 QA通过、validator valid=true；类型检查、构建、ESLint（0 errors/82旧 warnings）通过。服务启动与限制见[本地运营助手使用说明](../03-guides/operations-assistant-local.md)，证据见 `05-verification/`；原四项 `migration_hold / attempt 0` 不变。
 
+## 已完成：独立站 AI 客服
+
+用户已批准在三个业务仓实现访客/登录聊天、公开商品与双语 FAQ 问答、Socket.IO 实时人工接待。设计与实施计划见 [设计规格](../docs/superpowers/specs/2026-11-05-ai-customer-support-design.md) 和 [实施计划](../docs/superpowers/plans/2026-11-05-ai-customer-support.md)。
+
+| 任务 | 初始状态 | 依赖 |
+|------|----------|------|
+| [BACKEND-034](./completed/backend/BACKEND-034-customer-support-chat.md) | completed / attempt 3 | QA PASS、validator valid=true；合成跨仓联调通过 |
+| [ADMIN-FE-032](./completed/admin-frontend/ADMIN-FE-032-customer-support-inbox.md) | completed / attempt 2 | QA PASS、validator valid=true；合成跨仓联调通过 |
+| [SHOP-FE-023](./completed/shop-frontend/SHOP-FE-023-customer-support-widget.md) | completed / attempt 3 | 账号隔离修复后 QA PASS、validator valid=true；合成跨仓联调通过 |
+
+每仓从当前干净基线创建独立 worktree；任务均为 QA_LEVEL=full。仅用合成数据和 mock 模型，不访问克隆客户数据库，不运行迁移，不提交、推送或部署。
+
+## 已完成：模拟商品参数表
+
+[SHOP-FE-025](./completed/shop-frontend/SHOP-FE-025-demo-specification-tables.md)，attempt1、QA_LEVEL=skip。仅三款演示商品显示4行核心参数表及10行完整表，桌面/手机6场景、原商品保持、类型与构建通过；已接入日常本地商城3666，无推送部署。
+
+[SHOP-FE-026](./completed/shop-frontend/SHOP-FE-026-demo-purchase-sidebar.md)，attempt1、QA_LEVEL=skip。按用户追加要求移除规格链接，仅模拟商品侧栏提高层级以避免页脚覆盖购买按钮。9个尺寸/商品场景、原商品及全部商品数据保持、类型检查通过；未推送部署。
+
+[SHOP-FE-027](./completed/shop-frontend/SHOP-FE-027-demo-countdown-design.md)，attempt1、QA_LEVEL=skip。用户授权安装heydamir/unslop后按其规则修整模拟商品倒计时，卡片与详情统一数字层次、本地日期和留白；中英/时区/边界状态、类型及水合检查通过，商品配置不变。
+
+[SHOP-FE-028](./completed/shop-frontend/SHOP-FE-028-demo-countdown-visibility.md)，attempt1、QA_LEVEL=skip。按用户确认进一步精简模拟商品：有日期仅展示倒计时，无日期隐藏整个区域，通知入口保留。类型检查、1440中文/390中文/1440英文列表与详情通过，页面及水合错误0，两商品配置和其他22项既有源码保持；已接入本地3666，无API变化，未全量测试或部署。
+
+## 已完成：到货通知本地同步
+
+[BACKEND-036](./completed/backend/BACKEND-036-local-arrival-worker.md)，attempt1、QA_LEVEL=smoke。本地开关false导致已确认批次无人消费，已只开启本地.env和恢复脚本并核对来源重启3033；两个既有授权测试收件人各处理1次，provider均delivered，批次COMPLETED，复查无重发。业务源码18项及生产配置保持，health200，主会话实际运行复核；无代码或结构变化，未全量测试或部署。
+
+[ADMIN-FE-035](./completed/admin-frontend/ADMIN-FE-035-purchase-mode-labels.md)，attempt1、QA_LEVEL=skip。预览提示及商品详情不再直接输出ONLINE，详情复用现有三种中文选项；确认弹窗限宽560px、手机两侧16px。类型、定向lint（0错误/1条尺寸样式警告）、四模式/两语言/三视口浏览器检查通过，其他24项源码保持；已接入9527，无发送逻辑变化，未全量测试或部署。
+
+[ADMIN-FE-034](./completed/admin-frontend/ADMIN-FE-034-arrival-ui-polish.md)，attempt1、QA_LEVEL=skip。unslop与north-frontend界面优化：商品行明确按钮、名单首屏、预览抽屉、带标签筛选、5组名单及批次层次；复用Naive UI/主题。worker类型、定向lint（0错误/5条既有警告）、通知专项12项及中英/390/深色/异常状态检查通过，主会话差异/截图复核完成，其他20项源码保持。已接入本地9527，发送规则保持，未全量测试或部署。
+
+[SHOP-FE-031](./completed/shop-frontend/SHOP-FE-031-persistent-arrival-submission.md)，attempt1、QA_LEVEL=skip。成功提交后按商品保存本机回执，列表/电脑/手机显示已订阅，重开与刷新保持，其他商品独立；退订成功清除提示。类型及两组尺寸/语言、两类存储异常检查通过，无页面或水合错误，其他17项源码及商品配置保持；所有写请求替身拦截，已接入本地3666，无API返回变更。历史无本机回执不自动补记，未全量测试或部署。
+
+[SHOP-FE-030](./completed/shop-frontend/SHOP-FE-030-arrival-form-shared-input.md)，attempt1、QA_LEVEL=skip。到货通知表单改为复用UiMaterialInput，删除独立输入框样式；公共组件补齐name、autocomplete、maxlength绑定。类型及英文桌面/中文手机定向验证通过，输入限制、请求中禁用、错误恢复、焦点和登录/注册自动填充正常。8次提交均由浏览器替身拦截，未真实订阅；配置与其他22项源码保持。已接入本地3666，未全量测试或部署。
+
+[SHOP-FE-029](./completed/shop-frontend/SHOP-FE-029-compact-launch-countdown.md)，attempt1、QA_LEVEL=skip。用户要求继续修整模拟商品倒计时，已仅改CSS为紧凑数字与单位同行布局，24px数字、12px单位，窄屏换行。类型及已有定向检查通过，中文桌面/手机与英文桌面截图已复核；日期隐藏及通知规则保持，商品数据和其他22项源码不变。已接入本地3666，未全量测试或部署。
+
+本轮到货通知计划见[开发计划](../docs/superpowers/plans/2026-12-02-arrival-notifications.md)，API见[合同](../02-api/arrival-notifications.md)。用户已授权worker开发，原四项 `migration_hold / attempt 0` 保持不变。
+
+| 任务 | 状态 | 依赖 |
+|------|------|------|
+| [BACKEND-035](./completed/backend/BACKEND-035-arrival-notifications.md) | completed / attempt 2 | 已接入源仓与moxton_local；44项定向、构建及本地联调通过 |
+| [ADMIN-FE-033](./completed/admin-frontend/ADMIN-FE-033-arrival-notifications.md) | completed / attempt 2 | 9527可配置开售时间；类型检查和真实保存联调通过 |
+| [SHOP-FE-024](./completed/shop-frontend/SHOP-FE-024-arrival-notifications.md) | completed / attempt 1 | 3666列表/详情倒计时与弹窗通过，今日演示改动保留 |
+
+2026-12-03 用户授权后完成37项差异同步、本轮本地迁移和主会话复核；未发信、推送部署或全量测试。记录：[集成证据](../05-verification/CROSS-ARRIVAL-INTEGRATION/20261203/summary.md)。
+
+## 已完成：缺货补货通知及固定模板
+
+缺货通知扩展已按[实施计划](../docs/superpowers/plans/2026-12-03-restock-notifications.md)接入三个日常源仓和本地库。缺货展示通知、补库存恢复购买、多轮主动订阅与人工确认发送通过；固定开售/补货模板可预览，补货无优惠码、订阅不发码。说明已精简，批次完成后名单自动更新。最终两轮专用SQL+替身联调0优惠码邮件/2补货通知，无页面或水合错误；26张原表内容和原5商品保持，合成数据已清理。详见[集成记录](../05-verification/CROSS-RESTOCK/20261203/summary.md)。真实邮件、全量测试和上线不在本轮范围。
+
+| 任务 | 状态 | 入口 |
+|------|------|------|
+| BACKEND-037 | completed / attempt2 / full QA | [缺货订阅与轮次](./completed/backend/BACKEND-037-restock-notifications.md) |
+| SHOP-FE-032 | completed / attempt1 / smoke | [缺货入口与回执](./completed/shop-frontend/SHOP-FE-032-restock-notifications.md) |
+| ADMIN-FE-036 | completed / attempt1 / smoke | [补货管理与说明精简](./completed/admin-frontend/ADMIN-FE-036-restock-and-copy.md) |
+
+## 已完成：12月4日悬浮与预览交互
+
+| 任务 | 状态 | 内容 |
+| --- | --- | --- |
+| [SHOP-FE-035](./completed/shop-frontend/SHOP-FE-035-floating-controls-spacing.md) | completed / attempt1 / skip | 客服与返回顶部避让，4尺寸间距/点击/页脚配色通过 |
+| [SHOP-FE-036](./completed/shop-frontend/SHOP-FE-036-draggable-support-window.md) | completed / attempt1 / smoke | 电脑客服标题拖动、屏幕内限位、手机固定 |
+| [SHOP-FE-037](./completed/shop-frontend/SHOP-FE-037-image-preview-dismiss.md) | completed / attempt1 / smoke | 图片预览背景/Esc/明显关闭按钮，切图与焦点恢复 |
+
+主会话直接实现5文件，267项其他原文件保持；类型检查及最小中英电脑/手机浏览器通过，无页面/水合异常与真实写请求。已接入日常3666，商城旧SSR模板来源核对重启恢复，API及商品数据保持。未重复构建、全量测试或独立QA，未提交推送部署。
+
+最新完成：[SHOP-FE-038](./completed/shop-frontend/SHOP-FE-038-subscription-button-states.md)，attempt1 / skip，仅商品列表订阅按钮区分橙实心与浅绿描边，1440中文/390英文/暗色及mock成功换色、回执入口通过，类型检查0，无真实写入，已日常3666接入。
+
 ## 当前活跃任务
 
-下面四项业务任务均为 `migration_hold / attempt 0`。其原有实现、未提交内容和下一步见任务接管上下文及 [现状复核](../docs/reports/2026-11-02-project-status-review.md)。本轮不将这些任务自动标为完成。
+已完成客服第一阶段[实施计划](../docs/superpowers/plans/2026-12-03-customer-support-rebuild.md)已获用户执行授权；三个源仓先提交本地干净基线，开发在独立worktree。两前端必须unslop+north-frontend、少说明文案。后端full QA、前端smoke，真实模型与专用SQL/三仓联调及本地集成均已通过；见05-verification/CROSS-SUPPORT-REBUILD/20261203/summary.md。
+
+| 任务 | 状态 | 入口 |
+| --- | --- | --- |
+| BACKEND-038 | completed / attempt1 / full | [客服工具与模型链路](./completed/backend/BACKEND-038-support-assistant-rebuild.md) |
+| SHOP-FE-034 | completed / attempt1 / smoke | [客服商品上下文与留言](./completed/shop-frontend/SHOP-FE-034-support-assistant-rebuild.md) |
+| ADMIN-FE-037 | completed / attempt1 / smoke | [留言接待和FAQ草稿](./completed/admin-frontend/ADMIN-FE-037-support-offline-faq-drafts.md) |
+
+最新完成：[SHOP-FE-033](./completed/shop-frontend/SHOP-FE-033-arrival-receipt-copy.md)，attempt1 / skip。仅精简中英文补货和开售成功回执的内部兼容说明，语法/精确差异/公共组件哈希检查退出0，其他文案与逻辑保持；已接入日常3666，未运行业务或全量测试、真实发信和推送部署。
+
+原四项业务任务的实现、未提交内容和下一步见任务接管上下文及 [现状复核](../docs/reports/2026-11-02-project-status-review.md)。本轮不将这些任务自动标为完成。
 
 2026-11-03 主会话完成 [BACKEND-028 接管核查](../docs/reports/2026-11-03-backend-028-takeover-review.md)：主要实现已存在；48 项 mock/smoke 测试、局部类型检查和 schema 校验通过，全量类型检查仍有 156 条错误。随后按用户说明，将开发/线上共享库复制到本机，19 张表、146 条记录恢复及一致性核对通过，并按指令将默认开发数据库切到 `127.0.0.1:3307/moxton_local`，应用配置及 Prisma CLI 连接验证通过，生产配置未改；见 [本地副本交付记录](../docs/reports/2026-11-03-local-database-copy.md)。真实 HTTP/权限验收及迁移交付仍待收尾，未派遣或签发业务 QA PASS，四项任务状态保持不变。
 

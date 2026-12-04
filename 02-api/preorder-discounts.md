@@ -1,6 +1,6 @@
 # 预售预约优惠码 API
 
-最后更新：2026-07-10
+最后更新：2026-12-03
 
 本文档描述官网预售预约优惠码接口与后台管理接口。当前实现来自 `BACKEND-018`、`BACKEND-019`，预约提交已从旧的单 `productId` 升级为 `productIds` 数组。
 
@@ -24,6 +24,7 @@
 - 新生成的预约优惠码为固定 10 位大写英文字母和数字组合，格式为 `^[A-Z0-9]{10}$`。
 - 邮件模板基于 `E:\邮件模版\moxton-discount-email.html`，但当前发信邮件只展示 logo，不展示产品主图；logo 必须使用公网可访问的 `https://` URL。
 - 优惠码当前业务口径为永久有效；如接口保留 `expiresAt` 字段，`null` 表示永久有效。前端不要自行推导或写死日期。
+- 补货通知RESTOCK不等于预约领券：补货订阅不发优惠码邮件，仅补货lead内部为`launchSubscribed=false`、`emailStatus=NOT_REQUESTED`，不进入预约优惠码管理列表/计数及其导出。后来通过有效完整预约或LAUNCH通知入口主动领券，可沿用原内部码，原子取得一次发送资格；并发或重复不重发。旧已发优惠码及状态保持。通知接口见[到货通知](arrival-notifications.md)。
 
 ## 状态说明
 
@@ -47,7 +48,7 @@
 | `FAILED` | 该产品 lead 的邮件发送失败 |
 | `DUPLICATE` | 该邮箱已领取过该产品优惠码，未创建新 lead、未自动重发 |
 
-`items[].emailStatus` 对应数据库邮件状态，当前合法值为 `PENDING`、`SENT`、`FAILED`。
+`items[].emailStatus` 对应已请求优惠码的邮件状态，当前为 `PENDING`、`SENT`、`FAILED`。内部`NOT_REQUESTED`只表示补货用户尚未请求优惠码，不当作发送成功或失败；有效领券后按原状态流转。
 
 ## 用户侧：提交预约
 
@@ -559,6 +560,7 @@ POST /preorder-discounts/admin/leads/:id/resend
 
 - 使用原 lead 的原 `code`。
 - 不生成新优惠码。
+- 未请求优惠码的`NOT_REQUESTED`记录返回HTTP 409，不发送邮件；该记录本来也不在预约优惠码列表中。
 - 重发成功后更新 `emailStatus = SENT`、`emailSentAt = now`、`emailError = null`。
 - 重发失败后更新 `emailStatus = FAILED`、`emailError`，并让 `emailRetryCount += 1`。
 

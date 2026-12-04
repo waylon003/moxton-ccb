@@ -39,6 +39,7 @@ _temp_*.txt
 
 # Local diagnostics
 *.log
+src/logs/
 config/teamlead-alerts.jsonl
 config/teamlead-delivery.jsonl
 config/teamlead-delivery-failures.jsonl
